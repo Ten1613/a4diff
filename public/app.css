@@ -134,7 +134,8 @@ h2 { font-size: 15px; letter-spacing: .025em; }
 .removed { color: var(--removed); }
 .added { color: var(--blue); }
 .error { padding: 10px 22px; color: #853726; background: #fff0eb; border-bottom: 1px solid #e8c3b6; overflow-wrap: anywhere; }
-.status { min-height: 29px; padding: 5px 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 18px; }
+.status { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 10px; min-height: 29px; padding: 5px 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 18px; }
+.status span:empty { display: none; }
 
 @media (max-width: 760px) {
   .appbar { height: 64px; padding: 0 14px; }
@@ -152,6 +153,11 @@ h2 { font-size: 15px; letter-spacing: .025em; }
   .preview-toolbar { padding: 0 13px; }
 }
 @media (max-width: 410px) {
-  .paper-spec { display: none; }
   .brand-mark { width: 30px; height: 34px; }
+}
+@media (max-width: 520px) {
+  .preview-head { flex-wrap: wrap; row-gap: 6px; padding-block: 10px; }
+  .preview-heading { flex-basis: 100%; }
+  .preview-toolbar { flex-wrap: wrap; row-gap: 0; }
+  .legend { order: 1; flex-basis: 100%; justify-content: center; padding-bottom: 6px; }
 }

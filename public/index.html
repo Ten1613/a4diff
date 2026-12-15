@@ -57,6 +57,7 @@
             <button id="view-overlay" type="button" aria-pressed="false" disabled title="重繪有變更的文件後，即可比較">疊圖</button>
           </div>
           <button id="pin" type="button" class="subtle" aria-pressed="false" disabled title="將目前版本設為比較基準">固定基準</button>
+          <button id="save-baseline" type="button" class="secondary" disabled title="將目前預覽儲存到 .a4diff/baseline.pdf">儲存基準</button>
         </div>
       </div>
       <div id="viewport" class="viewport" tabindex="0" aria-label="PDF 預覽">
@@ -79,7 +80,10 @@
           <button id="zoom-in" type="button" class="icon-button" aria-label="放大" disabled>+</button>
         </div>
       </div>
-      <footer id="status" class="status" role="status" aria-live="polite"></footer>
+      <footer class="status">
+        <span id="status" role="status"></span>
+        <span id="baseline-status" role="status"></span>
+      </footer>
     </section>
   </main>
 </body>

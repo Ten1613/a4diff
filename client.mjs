@@ -9,6 +9,8 @@ const byId = (id) => document.getElementById(id);
 const live = byId('live');
 const url = byId('url');
 const status = byId('status');
+const baselineStatus = byId('baseline-status');
+const saveButton = byId('save-baseline');
 const errorBox = byId('error');
 const viewport = byId('viewport');
 const canvas = byId('page');
@@ -26,6 +28,8 @@ let pending;
 let current;
 let previous;
 let pinned;
+let savingBaseline;
+let baselineRevision = 0;
 let sample;
 
 function draft(value) {
@@ -66,10 +70,12 @@ function updateControls() {
   const total = pages();
   pageNumber = Math.min(pageNumber, total || 1);
   byId('download').disabled = !ready;
-  byId('pin').disabled = !ready;
+  byId('pin').disabled = !ready || Boolean(savingBaseline);
+  saveButton.disabled = !ready || Boolean(savingBaseline);
+  saveButton.textContent = savingBaseline ? '儲存中…' : '儲存基準';
   byId('pin').textContent = pinned ? '解除固定' : '固定基準';
   byId('pin').setAttribute('aria-pressed', Boolean(pinned));
-  byId('view-overlay').disabled = !baseline();
+  byId('view-overlay').disabled = !ready || !baseline();
   byId('view-current').setAttribute('aria-pressed', view === 'current');
   byId('view-overlay').setAttribute('aria-pressed', view === 'overlay');
   byId('legend').hidden = view !== 'overlay';
@@ -120,8 +126,70 @@ function sourceChanged() {
 }
 
 function retire(record) {
-  if (record && record !== current && record !== previous && record !== pinned) {
+  if (record && record !== current && record !== previous && record !== pinned && record !== savingBaseline) {
     void record.task.destroy().catch(() => {});
+  }
+}
+
+function setPin(record) {
+  const discarded = pinned;
+  pinned = record;
+  retire(discarded);
+}
+
+async function loadPdf(response) {
+  const blob = await response.blob();
+  const task = getDocument({ data: new Uint8Array(await blob.arrayBuffer()), useSystemFonts: true });
+  try {
+    return { pdf: await task.promise, task, blob, hash: response.headers.get('X-Preview-Hash') };
+  } catch (error) {
+    await task.destroy().catch(() => {});
+    throw error;
+  }
+}
+
+async function restoreBaseline() {
+  const revision = baselineRevision;
+  try {
+    const response = await fetch('/api/baseline');
+    if (response.status === 404) return;
+    if (!response.ok) throw new Error((await response.json()).error);
+    const record = await loadPdf(response);
+    if (revision !== baselineRevision) {
+      retire(record);
+      return;
+    }
+    setPin(record);
+    baselineStatus.textContent = '已載入專案基準';
+    void paint();
+  } catch (error) {
+    if (revision === baselineRevision) baselineStatus.textContent = `無法載入基準。${error.message}`;
+  }
+}
+
+async function saveBaseline() {
+  if (!current || savingBaseline) return;
+  baselineRevision++;
+  const record = current;
+  savingBaseline = record;
+  baselineStatus.textContent = '';
+  updateControls();
+  try {
+    const response = await fetch('/api/baseline', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/pdf' },
+      body: record.blob,
+    });
+    if (!response.ok) throw new Error((await response.json()).error);
+    setPin(record);
+    baselineStatus.textContent = '已儲存至 .a4diff/baseline.pdf';
+    void paint();
+  } catch (error) {
+    baselineStatus.textContent = `無法儲存基準。${error.message}`;
+  } finally {
+    savingBaseline = undefined;
+    retire(record);
+    updateControls();
   }
 }
 
@@ -156,22 +224,17 @@ async function refresh(quiet = false) {
       }
       return;
     }
-    const blob = await response.blob();
-    const task = getDocument({ data: new Uint8Array(await blob.arrayBuffer()), useSystemFonts: true });
-    const pdf = await task.promise.catch(async (error) => {
-      await task.destroy().catch(() => {});
-      throw error;
-    });
+    const record = await loadPdf(response);
     if (cycle !== revision) {
-      await task.destroy();
+      retire(record);
       return;
     }
     const discarded = previous;
     previous = current;
-    current = { pdf, task, blob, hash };
+    current = record;
     retire(discarded);
     showError('');
-    status.textContent = `A4 PDF · ${pdf.numPages} 頁 · 已更新`;
+    status.textContent = `A4 PDF · ${record.pdf.numPages} 頁 · 已更新`;
     await paint();
   } catch (error) {
     if (cycle !== revision || controller.signal.aborted) return;
@@ -308,10 +371,10 @@ byId('sample').addEventListener('click', () => void loadSample());
 byId('redraw').addEventListener('click', () => void refresh());
 byId('view-current').addEventListener('click', () => { view = 'current'; void paint(); });
 byId('view-overlay').addEventListener('click', () => { view = 'overlay'; void paint(); });
+saveButton.addEventListener('click', () => void saveBaseline());
 byId('pin').addEventListener('click', () => {
-  const oldPin = pinned;
-  pinned = pinned ? null : current;
-  retire(oldPin);
+  baselineRevision++;
+  setPin(pinned ? null : current);
   void paint();
   status.textContent = pinned ? '已固定目前版本，後續重繪將與此版本比較。' : '已解除固定，疊圖會使用上一次成功的版本。';
 });
@@ -340,4 +403,5 @@ setInterval(() => {
 }, 4_000);
 
 sourceChanged();
+void restoreBaseline();
 if (savedDraft === null) void loadSample();

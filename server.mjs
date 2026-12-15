@@ -4,6 +4,7 @@ import { access } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { delimiter, join } from 'node:path';
 import puppeteer from 'puppeteer-core';
+import { isBaselinePdf, maxBaselineBytes, readBaseline, writeBaseline } from './baseline.mjs';
 
 const host = '127.0.0.1';
 const port = Number(process.env.A4_PORT ?? '4173');
@@ -71,23 +72,26 @@ function browser() {
   return browserPromise;
 }
 
-async function readJob(request) {
-  if (!request.headers['content-type']?.startsWith('application/json')) {
-    throw new RequestError(415, '預覽請求的格式不正確。');
-  }
-  if (Number(request.headers['content-length']) > maxBody) {
-    throw new RequestError(413, 'HTML 原始碼的大小上限為 1 MiB。');
-  }
+async function readBody(request, limit, tooLarge) {
+  if (Number(request.headers['content-length']) > limit) throw new RequestError(413, tooLarge);
   const chunks = [];
   let size = 0;
   for await (const chunk of request.iterator({ destroyOnReturn: false })) {
     size += chunk.length;
-    if (size > maxBody) throw new RequestError(413, 'HTML 原始碼的大小上限為 1 MiB。');
+    if (size > limit) throw new RequestError(413, tooLarge);
     chunks.push(chunk);
   }
+  return Buffer.concat(chunks);
+}
+
+async function readJob(request) {
+  if (!request.headers['content-type']?.startsWith('application/json')) {
+    throw new RequestError(415, '預覽請求的格式不正確。');
+  }
+  const dataBuffer = await readBody(request, maxBody, 'HTML 原始碼的大小上限為 1 MiB。');
   let data;
   try {
-    data = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    data = JSON.parse(dataBuffer.toString('utf8'));
   } catch {
     throw new RequestError(400, '預覽請求的格式不正確。');
   }
@@ -160,6 +164,41 @@ function json(response, status, error) {
   response.end(JSON.stringify({ error }));
 }
 
+function sendPdf(response, pdf) {
+  if (response.destroyed) return;
+  response.writeHead(200, {
+    'Content-Type': 'application/pdf',
+    'Content-Length': pdf.length,
+    'X-Preview-Hash': fingerprint(pdf),
+  });
+  response.end(pdf);
+}
+
+async function handleBaseline(request, response) {
+  response.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+  try {
+    if (request.method === 'GET') {
+      const pdf = await readBaseline();
+      if (!pdf) return json(response, 404, '專案裡還沒有已儲存的基準。');
+      if (!isBaselinePdf(pdf)) return json(response, 422, '已儲存的基準不是有效的 PDF。');
+      return sendPdf(response, pdf);
+    }
+    if (request.method !== 'PUT') return json(response, 405, '這個請求方式不適用於基準檔。');
+    if (request.headers.origin !== origin) return json(response, 403, '請從列印工作台儲存基準。');
+    if (request.headers['content-type']?.split(';')[0] !== 'application/pdf') {
+      return json(response, 415, '基準必須是 PDF。');
+    }
+    const pdf = await readBody(request, maxBaselineBytes, '基準 PDF 的大小上限為 32 MiB。');
+    if (!isBaselinePdf(pdf)) return json(response, 422, '基準必須是有效的 PDF。');
+    await writeBaseline(pdf);
+    if (!response.destroyed) response.writeHead(204).end();
+  } catch (error) {
+    json(response, error.status ?? 500, error.status
+      ? error.message
+      : '無法讀寫 .a4diff/baseline.pdf。請檢查專案目錄及檔案權限。');
+  }
+}
+
 const server = createServer(async (request, response) => {
   response.setHeader('Cache-Control', 'no-store');
   response.setHeader('X-Content-Type-Options', 'nosniff');
@@ -167,6 +206,7 @@ const server = createServer(async (request, response) => {
     return json(response, 403, '請使用終端機顯示的本機預覽網址。');
   }
   const path = new URL(request.url, origin).pathname;
+  if (path === '/api/baseline') return handleBaseline(request, response);
   if (request.method === 'GET' && routes.has(path)) {
     const [file, type] = routes.get(path);
     const stream = createReadStream(new URL(file, root));
@@ -187,13 +227,7 @@ const server = createServer(async (request, response) => {
   try {
     const job = await readJob(request);
     const pdf = await render(job, response);
-    if (response.destroyed) return;
-    response.writeHead(200, {
-      'Content-Type': 'application/pdf',
-      'Content-Length': pdf.length,
-      'X-Preview-Hash': fingerprint(pdf),
-    });
-    response.end(pdf);
+    sendPdf(response, pdf);
   } catch (error) {
     json(response, error.status ?? 500, error.message || 'Chromium 無法產生 PDF。');
   } finally {
