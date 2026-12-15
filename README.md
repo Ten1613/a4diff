@@ -4,9 +4,9 @@ English · [繁體中文](README.zh-TW.md)
 
 **Live A4 print preview and visual diffs for HTML and CSS.**
 
-Change a print stylesheet and immediately see which page moved. A4Diff renders your HTML or local development page as an A4 PDF in Chromium, then overlays it against the previous render or a baseline stored in your repo. Use it when editing invoices, reports, receipts, or any web page that needs to print cleanly.
+![10-second A4Diff demo. Save the two-page invoice as a baseline, change break-before from page to auto, then use the blue overlay to see the appendix move onto page one.](docs/demo.gif)
 
-![A4Diff shows the HTML editor beside an A4 invoice. Blue highlights show the appendix that moved from page two to page one.](docs/preview.png)
+Change a print stylesheet and immediately see which page moved. A4Diff renders your HTML or local development page as an A4 PDF in Chromium, then overlays it against the previous render or a baseline stored in your repo. Use it when editing invoices, reports, receipts, or any web page that needs to print cleanly.
 
 ## Quick start
 

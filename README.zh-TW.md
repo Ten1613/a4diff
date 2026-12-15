@@ -4,9 +4,9 @@
 
 **HTML 和 CSS 的 A4 即時列印預覽與版面比對。**
 
-修改列印樣式後，立刻看出哪一頁跑版。A4Diff 用 Chromium 把 HTML 或本機開發網頁印成 A4 PDF，再和上一版或 repo 裡儲存的基準疊圖。適合調整發票、報表、收據和其他需要列印的網頁。
+![10 秒 A4Diff 示範。儲存兩頁發票作為基準，把 break-before 從 page 改成 auto，再看疊圖的藍色標示，確認附錄移到第一頁。](docs/demo.gif)
 
-![A4Diff 在 HTML 編輯器旁顯示 A4 發票，藍色標出從第二頁移到第一頁的附錄。](docs/preview.png)
+修改列印樣式後，立刻看出哪一頁跑版。A4Diff 用 Chromium 把 HTML 或本機開發網頁印成 A4 PDF，再和上一版或 repo 裡儲存的基準疊圖。適合調整發票、報表、收據和其他需要列印的網頁。
 
 ## 快速開始
 
