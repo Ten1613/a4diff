@@ -1,0 +1,19 @@
+{
+  "name": "a4-print-workbench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "npm run build && node server.mjs"
+  },
+  "dependencies": {
+    "@codemirror/lang-html": "6.4.12",
+    "@codemirror/theme-one-dark": "6.1.3",
+    "codemirror": "6.0.2",
+    "esbuild": "^0.27.0",
+    "pdfjs-dist": "6.5.438",
+    "puppeteer-core": "26.2.0"
+  }
+}

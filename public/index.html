@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>A4 列印工作台</title>
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="appbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">A4</span>
+      <h1>列印工作台</h1>
+    </div>
+    <div class="app-actions">
+      <label class="live-toggle"><input id="live" type="checkbox" checked><span class="track" aria-hidden="true"></span>自動重繪</label>
+      <button id="download" type="button" class="primary" disabled><span aria-hidden="true">↓</span> 下載 PDF</button>
+    </div>
+  </header>
+
+  <main class="workbench">
+    <section class="source" aria-labelledby="source-title">
+      <div class="section-head">
+        <h2 id="source-title">來源</h2>
+        <button id="sample" class="subtle" type="button">載入範例</button>
+      </div>
+      <div id="source-tabs" class="tabs" role="tablist" aria-label="來源類型">
+        <button id="html-tab" type="button" role="tab" aria-selected="true" aria-controls="html-pane">HTML</button>
+        <button id="url-tab" type="button" role="tab" aria-selected="false" aria-controls="url-pane" tabindex="-1">本機網址</button>
+      </div>
+      <div id="html-pane" class="editor-shell" role="tabpanel" aria-labelledby="html-tab">
+        <div class="editor-header"><span class="file-icon" aria-hidden="true"></span><span>document.html</span><span class="editor-type">HTML</span></div>
+        <div id="editor" class="editor"></div>
+      </div>
+      <div id="url-pane" class="url-pane" role="tabpanel" aria-labelledby="url-tab" hidden>
+        <label for="url">開發伺服器網址</label>
+        <input id="url" type="url" placeholder="http://localhost:5173/invoice" spellcheck="false" autocomplete="off">
+        <p>輸入已啟動的本機網址。開啟自動重繪後，工作台會定期更新此頁。</p>
+      </div>
+      <div class="source-footer">
+        <span id="source-info"></span>
+        <button id="redraw" type="button" class="secondary"><span aria-hidden="true">↻</span> 重新繪製</button>
+      </div>
+    </section>
+
+    <section class="preview" aria-labelledby="preview-title">
+      <div class="preview-head">
+        <div class="preview-heading">
+          <h2 id="preview-title">分頁預覽</h2>
+          <span class="paper-spec">210 × 297 mm</span>
+        </div>
+        <div class="preview-actions">
+          <div class="segmented" role="group" aria-label="顯示模式">
+            <button id="view-current" type="button" aria-pressed="true">目前</button>
+            <button id="view-overlay" type="button" aria-pressed="false" disabled title="重繪有變更的文件後，即可比較">疊圖</button>
+          </div>
+          <button id="pin" type="button" class="subtle" aria-pressed="false" disabled title="將目前版本設為比較基準">固定基準</button>
+        </div>
+      </div>
+      <div id="viewport" class="viewport" tabindex="0" aria-label="PDF 預覽">
+        <div id="page-frame" class="page-frame" hidden>
+          <canvas id="page" role="img" aria-label="列印頁面"></canvas>
+        </div>
+        <p id="empty" class="empty">正在準備 A4 預覽…</p>
+      </div>
+      <div id="error" class="error" role="alert" hidden></div>
+      <div class="preview-toolbar">
+        <div class="pagination" aria-label="頁面導覽">
+          <button id="previous-page" type="button" class="icon-button" aria-label="上一頁" disabled>‹</button>
+          <span id="page-number" class="page-number">— / —</span>
+          <button id="next-page" type="button" class="icon-button" aria-label="下一頁" disabled>›</button>
+        </div>
+        <div id="legend" class="legend" hidden><span class="removed">上一版</span><span class="added">目前版</span></div>
+        <div class="zoom" aria-label="縮放">
+          <button id="zoom-out" type="button" class="icon-button" aria-label="縮小" disabled>−</button>
+          <button id="zoom-fit" type="button" class="fit" aria-label="符合視窗" title="符合視窗" disabled>適合</button>
+          <button id="zoom-in" type="button" class="icon-button" aria-label="放大" disabled>+</button>
+        </div>
+      </div>
+      <footer id="status" class="status" role="status" aria-live="polite"></footer>
+    </section>
+  </main>
+</body>
+</html>

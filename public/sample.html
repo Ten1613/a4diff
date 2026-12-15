@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Form &amp; Field / Invoice</title>
+<style>
+  @page { margin: 17mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: #1e3343;
+    font: 10pt/1.55 Arial, sans-serif;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-top: 5pt solid #224d65;
+    padding: 16pt 0 22pt;
+  }
+  h1 { font: 38pt/1 Georgia, serif; margin: 0 0 5pt; }
+  h2 { font: 22pt/1.15 Georgia, serif; margin: 0 0 12pt; }
+  p { margin: 0 0 6pt; }
+  .muted { color: #526574; }
+  .number { text-align: right; padding-top: 4pt; }
+  .details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 15pt 0;
+    border-block: 1pt solid #d5dfe4;
+    margin-bottom: 24pt;
+  }
+  .details b { display: block; margin-bottom: 5pt; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 9pt 6pt; }
+  th { background: #e8f0f4; }
+  td { border-bottom: 1pt solid #e0e7ea; }
+  tr { break-inside: avoid; }
+  th:last-child, td:last-child { text-align: right; }
+  .total { display: flex; justify-content: space-between; background: #224d65; color: #fff; margin: 16pt 0 24pt; padding: 12pt; font-size: 13pt; }
+  footer { color: #526574; border-top: 1pt solid #d5dfe4; padding-top: 10pt; }
+  .new-page { break-before: page; }
+</style>
+
+<header>
+  <div>
+    <h1>Form &amp; Field</h1>
+    <p class="muted">Design and engineering studio</p>
+  </div>
+  <div class="number"><b>Invoice FF-018</b><br>December 16, 2026</div>
+</header>
+
+<div class="details">
+  <div><b>Bill to</b>Harbor Workshop<br>Taipei, Taiwan</div>
+  <div><b>Project</b>Field Notes storefront<br>December sprint</div>
+</div>
+
+<table>
+  <thead><tr><th>Work</th><th>Hours</th><th>Amount</th></tr></thead>
+  <tbody>
+    <tr><td>Design review and handoff</td><td>2</td><td>$240</td></tr>
+    <tr><td>Product page implementation</td><td>6</td><td>$720</td></tr>
+    <tr><td>Keyboard and mobile testing</td><td>3</td><td>$360</td></tr>
+    <tr><td>PDF invoice template</td><td>2</td><td>$240</td></tr>
+    <tr><td>Release support</td><td>1</td><td>$120</td></tr>
+  </tbody>
+</table>
+
+<div class="total"><b>Total</b><b>$1,680 USD</b></div>
+<footer>Payment terms · 14 days from issue date</footer>
+
+<section class="new-page">
+  <header><div><h2>Delivery notes</h2><p class="muted">Invoice FF-018 · Appendix</p></div></header>
+  <p>This appendix starts on its own print page.</p>
+  <p>Remove <code>break-before: page</code> to see how the document repaginates.</p>
+</section>
+</html>
